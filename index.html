@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Daddy 🎂</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    background: url('bg.jpg') no-repeat center center/cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* Dark overlay */
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1;
+}
+
+/* Main container initially hidden */
+.container {
+    position: relative;
+    z-index: 2;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding: 40px;
+    border-radius: 25px;
+    text-align: center;
+    color: white;
+    width: 90%;
+    max-width: 500px;
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+.container.visible { opacity: 1; }
+
+h1 { font-size: 2.8rem; }
+h2 { font-size: 1.8rem; color: #ffcc00; margin: 15px 0; }
+p { font-size: 1.1rem; line-height:1.6; margin-bottom:30px; }
+
+button {
+    padding: 14px 30px;
+    font-size: 1.1rem;
+    border:none;
+    border-radius:30px;
+    background:#ffcc00;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+button:hover { transform: scale(1.05); }
+
+/* Balloons */
+.balloon {
+    position: absolute;
+    bottom: -100px;
+    width:50px;
+    height:70px;
+    border-radius:50%;
+    animation: float 8s infinite ease-in;
+    opacity:0;
+    transition: opacity 1s ease;
+}
+.balloon.visible { opacity:1; }
+
+@keyframes float {
+    0% { transform: translateY(0); opacity:1; }
+    100% { transform: translateY(-120vh); opacity:0; }
+}
+
+/* Touch text */
+.touch-text {
+    position:absolute;
+    font-size:1.4rem;
+    font-weight:bold;
+    color: rgba(255,255,255,0.85);
+    text-shadow: 0 0 25px rgba(255,150,150,0.9);
+    pointer-events:none;
+    animation: fadePop 1.2s ease forwards;
+    z-index:3;
+}
+@keyframes fadePop { 0%{opacity:0;scale:0.6} 40%{opacity:1;scale:1.1} 100%{opacity:0;scale:1} }
+
+/* ================= HEART INTRO ================= */
+#heartScreen {
+    position: fixed;
+    inset:0;
+    background: rgba(0,0,0,0.9);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+#heart {
+    font-size:120px;
+    cursor:pointer;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse { 0%{scale:1} 50%{scale:1.15} 100%{scale:1} }
+
+.blast { animation: blast 0.9s cubic-bezier(0.2,0.7,0.3,1) forwards; }
+@keyframes blast { 0%{scale:1;opacity:1} 60%{scale:2.8;opacity:1} 100%{scale:6;opacity:0} }
+
+/* Birthday text */
+#birthdayText {
+    position: fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:3rem;
+    font-weight:bold;
+    color:#ffcc00;
+    z-index:9998;
+    animation: fadeIn 1.2s ease forwards;
+}
+@keyframes fadeIn { 0%{opacity:0;scale:0.7} 60%{opacity:1;scale:1.05} 100%{opacity:1;scale:1} }
+</style>
+</head>
+
+<body>
+
+<!-- Heart Screen -->
+<div id="heartScreen">
+    <div id="heart">❤️</div>
+</div>
+
+<!-- Balloons -->
+<div class="balloon" style="left:10%;background:red;"></div>
+<div class="balloon" style="left:30%;background:blue;animation-delay:2s;"></div>
+<div class="balloon" style="left:50%;background:yellow;animation-delay:4s;"></div>
+<div class="balloon" style="left:70%;background:green;animation-delay:1s;"></div>
+<div class="balloon" style="left:90%;background:pink;animation-delay:3s;"></div>
+
+<div class="container">
+    <h1>🎉 Happy Birthday Daddy 🎉</h1>
+    <h2>My Hero ❤️</h2>
+    <p>
+        Thank you for all your love, care, and sacrifices.  
+        You are my strength, my guide, and my inspiration.  
+        May your life be filled with happiness and good health always.
+    </p>
+
+    <button id="musicBtn" onclick="toggleMusic()">▶ Play Music</button>
+    <audio id="music">
+        <source src="music.mpeg" type="audio/mpeg">
+    </audio>
+</div>
+
+<script>
+// Touch love text
+function showLoveText(x,y){
+    const t=document.createElement("div");
+    t.className="touch-text";
+    t.innerText="I Love You Appa ❤️";
+    t.style.left=x+"px";
+    t.style.top=y+"px";
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),1200);
+}
+document.addEventListener("click",e=>showLoveText(e.clientX,e.clientY));
+
+// Music
+const music=document.getElementById("music");
+const musicBtn=document.getElementById("musicBtn");
+function toggleMusic(){
+    if(music.paused){ music.play(); musicBtn.innerHTML="⏸ Pause Music"; }
+    else{ music.pause(); musicBtn.innerHTML="▶ Play Music"; }
+}
+
+// Heart intro
+const heart=document.getElementById("heart");
+const heartScreen=document.getElementById("heartScreen");
+const container=document.querySelector(".container");
+const balloons=document.querySelectorAll(".balloon");
+
+let heartClicked=false; // prevent multiple clicks
+
+function blastHeart(){
+    if(heartClicked) return; // already blasted
+    heartClicked = true;
+
+    heart.classList.add("blast");
+
+    setTimeout(()=>{
+        heartScreen.remove();
+
+        // show birthday text
+        const text=document.createElement("div");
+        text.id="birthdayText";
+        text.innerHTML="🎉 Happy Birthday Appa ❤️";
+        document.body.appendChild(text);
+
+        // after text, show main page & balloons
+        setTimeout(()=>{
+            text.remove();
+            container.classList.add("visible");
+            balloons.forEach(b=>b.classList.add("visible"));
+        }, 1500);
+    }, 900);
+}
+
+// click or touch
+heart.addEventListener("click", blastHeart);
+heart.addEventListener("touchstart", blastHeart);
+</script>
+
+</body>
+</html>
